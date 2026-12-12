@@ -8,16 +8,24 @@
 <meta name="description" content="Walk-in barbers at 15 Glendower Place, South Kensington, SW7 3DR. Walk-ins welcome, no appointment necessary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Exo:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
 <style>
   /* Draft 3: layout follows reference-top.jpg. Colours and font carried over from Draft 2. */
   :root{
     --bg:#080808; --bg-2:#0E0D0B; --card:#121110; --card-2:#1A1712;
     --line:#4A3418; --gold:#EEB54C; --gold-hi:#FDD679; --gold-dk:#B77A26;
     --gold-grad:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 45%,var(--gold-dk) 100%);
+    /* Shared gold-lit edge + glow (cards and buttons use the same values) */
+    --edge:linear-gradient(180deg,rgba(253,214,121,.95),rgba(238,181,76,.5) 35%,rgba(183,122,38,.6));
+    --fill:linear-gradient(180deg,#15120d,#0b0a08);
+    --glow:0 0 2px rgba(238,181,76,.45),0 0 18px rgba(238,181,76,.16),inset 0 0 24px rgba(238,181,76,.06);
+    /* same glow as a filter, for shaped things (slanted ribbon, icon outlines) that box-shadow can't follow */
+    --glow-drop:drop-shadow(0 0 2px rgba(238,181,76,.45)) drop-shadow(0 0 18px rgba(238,181,76,.16));
+    --glow-hover:0 0 3px rgba(238,181,76,.6),0 0 26px rgba(238,181,76,.26),inset 0 0 28px rgba(238,181,76,.08);
     --cream:#F5EBD7; --text:#C7BCA6; --black:#000;
     --radius:6px; --pad:24px; --gap:16px;
     --exo:"Exo",system-ui,sans-serif;
+    --serif:"Cinzel","Trajan Pro",Georgia,serif;
     --sys:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -35,15 +43,27 @@
 
   /* Buttons */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 14px/1 var(--exo);letter-spacing:1px;text-transform:uppercase;
-       padding:12px 18px;border-radius:var(--radius);border:1.5px solid var(--gold);background:var(--gold-grad);color:var(--black);transition:filter .2s,background .2s,color .2s}
-  .btn:hover{filter:brightness(1.08)}
-  .btn--ghost{background:transparent;color:var(--gold)}
-  .btn--ghost:hover{background:var(--gold);color:var(--black);filter:none}
+       padding:12px 18px;border-radius:var(--radius);border:1px solid transparent;color:var(--black);
+       background:var(--gold-grad) padding-box,var(--edge) border-box;box-shadow:var(--glow);transition:filter .2s,box-shadow .3s,color .2s}
+  .btn:hover{filter:brightness(1.08);box-shadow:var(--glow-hover)}
+  .btn--ghost{background:var(--fill) padding-box,var(--edge) border-box;color:var(--gold)}
+  .btn--ghost:hover{background:var(--gold-grad) padding-box,var(--edge) border-box;color:var(--black);filter:none}
 
   /* 1. Header */
   header{position:sticky;top:0;z-index:50;background:rgba(5,5,5,.96);border-bottom:1px solid var(--line)}
   .nav{display:flex;align-items:center;gap:24px;height:72px}
-  .brand img{width:56px;height:56px}
+  /* Text wordmark, as in the mockup header */
+  .brand{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;text-transform:uppercase;white-space:nowrap}
+  .wm-1{font:800 24px/1 var(--serif);letter-spacing:.02em;text-align:center;
+        background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .wm-2,.wm-3{display:flex;align-items:center;gap:7px;color:var(--cream);font-family:var(--serif)}
+  .wm-2{font-size:16px;font-weight:800;letter-spacing:.24em;margin-top:2px}
+  .wm-3{font-size:8px;font-weight:700;letter-spacing:.2em;margin-top:3px;gap:6px}
+  .wm-2::before,.wm-2::after,.wm-3::before,.wm-3::after{content:"";flex:1;height:1.5px;background:var(--gold)}
+  .wm-2::after{margin-left:-.24em}   /* cancel trailing letter-spacing so the rules are even */
+  .wm-3::after{margin-left:-.2em}
+  .wm-3::before,.wm-3::after{height:1px;opacity:.8}
+  .wm-2::before,.wm-2::after{min-width:8px}
   .menu{display:flex;gap:4px;list-style:none;margin:0 auto}
   .menu a{display:block;padding:10px 14px;font:700 14px var(--exo);letter-spacing:.5px;text-transform:uppercase;color:var(--cream);position:relative}
   .menu a::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;background:var(--gold);transform:scaleX(0);transition:transform .25s}
@@ -53,31 +73,42 @@
   .burger{display:none;background:none;border:0;width:44px;height:44px;cursor:pointer;margin-left:auto}
   .burger span{display:block;height:3px;background:var(--gold);margin:7px 6px;transition:transform .3s,opacity .3s}
 
-  /* 2. Hero */
-  .hero{position:relative;border-bottom:1px solid var(--line);overflow:hidden}
-  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) sepia(.35) brightness(.5)}
-  .hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(8,8,8,.7),rgba(8,8,8,.88) 45%,rgba(8,8,8,.55))}
-  .hero-in{position:relative;z-index:2;display:grid;grid-template-columns:minmax(240px,.9fr) 1.6fr minmax(200px,.75fr);align-items:center;gap:40px;min-height:min(78vh,620px);padding-top:48px;padding-bottom:48px}
-  .hero-logo{width:min(380px,100%);margin:0 auto;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))}
-  .hero-copy{border-left:1px solid var(--gold-dk);padding-left:40px}
+  /* 2. Hero: tools + logo | copy on black | chair  (pieces cut from the mockup) */
+  .hero{--h:clamp(260px,21vw,340px);position:relative;display:grid;grid-template-columns:auto 1fr auto;height:var(--h);overflow:hidden;isolation:isolate;
+        background:radial-gradient(ellipse 60% 90% at 38% 45%,rgba(238,181,76,.13),transparent 70%),radial-gradient(ellipse 40% 60% at 80% 20%,rgba(253,214,121,.07),transparent 70%),#060504;
+        border-bottom:1px solid var(--gold-dk);box-shadow:0 1px 22px rgba(238,181,76,.18)}
+  /* vignette + warm wash over everything */
+  .hero::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+        background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 22%,transparent 72%,rgba(0,0,0,.6)),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55));
+        box-shadow:inset 0 0 90px rgba(0,0,0,.7)}
+  .hero-tools{position:relative;height:calc(var(--h) - 22px);align-self:end;aspect-ratio:1000/516}
+  .hero-tools::before{content:"";position:absolute;left:0;right:0;top:0;height:30%;z-index:1;background:linear-gradient(180deg,#060504,transparent)}
+  .hero-tools .tools-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.05) contrast(1.05);
+        -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  /* real logo laid exactly over the one baked into the picture */
+  .hero-logo{position:absolute;z-index:4;left:59%;top:44.6%;width:49.5%;height:auto;transform:translate(-50%,-50%);
+        filter:drop-shadow(0 0 22px rgba(238,181,76,.35)) drop-shadow(0 14px 22px rgba(0,0,0,.75))}
+  .hero-copy{position:relative;z-index:4;align-self:center;padding:0 36px 0 40px}
+  .hero-copy::before{content:"";position:absolute;left:0;top:-14%;bottom:-14%;width:1px;background:linear-gradient(180deg,transparent,var(--gold) 25%,var(--gold) 75%,transparent)}
+  .hero-chair{position:relative;height:var(--h);aspect-ratio:530/516}
+  .hero-chair img{width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
   .eyebrow{font:700 13px var(--exo);letter-spacing:4px;text-transform:uppercase;color:var(--gold)}
-  .hero h1{font:italic 900 clamp(30px,3.5vw,54px)/1.08 var(--exo);color:var(--cream);margin:14px 0 26px}
+  .hero h1{font:italic 900 clamp(26px,2.8vw,42px)/1.08 var(--exo);color:var(--cream);margin:10px 0 20px;text-shadow:0 2px 18px rgba(0,0,0,.8)}
   .hero h1 em{font-style:inherit;display:inline-block;white-space:nowrap;border-bottom:3px solid var(--gold);padding-bottom:2px}
-  .hero-row{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
-  .phone{display:inline-flex;align-items:center;gap:10px;font:800 clamp(20px,2vw,28px) var(--exo);color:var(--gold)}
+  .hero-row{display:flex;flex-wrap:wrap;align-items:center;gap:20px}
+  .phone{display:inline-flex;align-items:center;gap:10px;font:800 clamp(19px,1.7vw,26px) var(--exo);color:var(--gold)}
   .phone svg.i{width:24px;height:24px}
-  .hero-side{align-self:stretch;min-height:320px;border-radius:var(--radius);border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.6)}
-  .hero-side img{object-position:58% 50%}
 
   /* 3. Ribbon + services strip */
   .strip{background:var(--bg-2);border-bottom:1px solid var(--line)}
   .strip-in{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:32px}
-  .ribbon{background:var(--gold-grad);color:var(--black);font:italic 900 clamp(18px,1.8vw,24px)/1.05 var(--exo);text-transform:uppercase;text-align:center;
-          padding:16px 48px;margin-left:calc(var(--pad) * -1);clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,0 100%)}
+  .ribbon-wrap{filter:var(--glow-drop)}
+  .ribbon{box-shadow:inset 0 1px 0 rgba(255,236,180,.9);background:var(--gold-grad);color:var(--black);font:italic 900 clamp(18px,1.8vw,24px)/1.05 var(--exo);text-transform:uppercase;text-align:center;
+          padding:16px 52px;margin:8px 0;clip-path:polygon(26px 0,100% 0,calc(100% - 26px) 100%,0 100%)}   /* parallelogram, both ends slanted the same way */
   .services{display:grid;grid-template-columns:repeat(5,1fr);list-style:none}
   .services li{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px;color:var(--cream);font:600 14px var(--exo);text-align:center}
   .services li+li{border-left:1px solid var(--line)}
-  .services svg.i{width:30px;height:30px;color:var(--gold);stroke-width:1.6}
+  .services svg.i{width:30px;height:30px;color:var(--gold);stroke-width:1.6;filter:var(--glow-drop)}
 
   /* 4. Info cards */
   .cards{display:grid;grid-template-columns:1.25fr .8fr 1.25fr;gap:var(--gap);padding-top:var(--gap);padding-bottom:var(--gap)}
@@ -89,12 +120,12 @@
   .card h2{display:flex;align-items:center;gap:10px;font:800 18px var(--exo);letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
   .card h2 svg.i{width:22px;height:22px}
   .hours{list-style:none}
-  .hours li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #2a2419;color:var(--cream);font-size:15px}
+  .hours li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(238,181,76,.22);color:var(--cream);font-size:15px}
   .hours li span:last-child{font-family:var(--exo);font-weight:700;white-space:nowrap}
   .walkin{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--gold);font:700 15px var(--exo)}
   .loc{display:grid;grid-template-columns:1fr 1fr}
   .loc address{font-style:normal;color:var(--cream);line-height:1.6;margin-bottom:20px}
-  .loc .photo{border-left:1px solid var(--line);min-height:220px}
+  .loc .photo{border-left:1px solid rgba(238,181,76,.35);min-height:220px}
 
   /* 5. Reviews bar */
   .reviews{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-2)}
@@ -130,7 +161,6 @@
   .h2.l{text-align:left;margin:8px 0 14px}
   .price-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap)}
   .price-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s}
-  .price-card:hover{transform:translateY(-4px);border-color:var(--gold-dk);box-shadow:0 14px 30px rgba(0,0,0,.5)}
   .price-card .head{background:var(--gold-grad);color:var(--black);font:900 20px var(--exo);letter-spacing:1px;text-transform:uppercase;padding:16px 20px}
   .price-card ul{list-style:none;padding:8px 20px 12px}
   .price-card li{display:flex;align-items:baseline;gap:10px;padding:12px 0;border-bottom:1px solid #2a2419;color:var(--cream)}
@@ -140,19 +170,49 @@
   .price-card li .p{font:800 19px var(--exo);color:var(--gold)}
 
   /* 7. Testimonials */
-  .testi{padding:88px 0}
+  .testi{padding:56px 0 88px;
+         background:radial-gradient(ellipse 55% 150px at 50% 150px,rgba(238,181,76,.08),transparent),linear-gradient(180deg,var(--bg),var(--bg-2) 160px)}
+  /* Gold ornamental divider */
+  .divider{display:flex;align-items:center;justify-content:center;gap:18px;max-width:760px;margin:0 auto;padding:0 var(--pad) 48px}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;filter:var(--glow-drop)}
+  .divider::before{background:linear-gradient(90deg,transparent,var(--gold))}
+  .divider::after{background:linear-gradient(90deg,var(--gold),transparent)}
+  .divider svg.i{width:26px;height:26px;color:var(--gold);stroke-width:1.6;transform:rotate(-90deg);filter:var(--glow-drop)}
+
   .eyebrow.c{text-align:center}
   .h2{font:800 clamp(30px,3vw,44px)/1.1 var(--exo);color:var(--gold);text-align:center;margin:8px 0 44px}
-  .tgrid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:var(--gap);align-items:start}
-  .tphoto{position:relative;grid-row:1/3;align-self:stretch;min-height:480px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+  .tgrid{display:grid;grid-template-columns:1fr 1.35fr;gap:28px;align-items:center}
+  .tphoto{position:relative;height:460px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
   .tphoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
   .tlabel{position:absolute;left:0;bottom:28px;background:var(--gold-grad);color:var(--black);font:italic 900 clamp(24px,2.6vw,38px)/1 var(--exo);text-transform:uppercase;padding:14px 34px 14px 22px;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+  /* Review carousel: one quote at a time, cross-fade, dots */
+  .tcarousel{display:flex;flex-direction:column;gap:20px}
+  /* card hugs the active review; inactive ones sit on top of it while fading, and JS animates the height change */
+  .tslides{--ty:44px;--tx:56px;position:relative;padding:var(--ty) var(--tx);overflow:hidden;transition:height .45s ease .2s,box-shadow .3s}
+  .tslide{position:absolute;top:var(--ty);left:var(--tx);right:var(--tx);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;
+          opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}
+  .tslide.is-active{position:relative;top:auto;left:auto;right:auto;opacity:1;visibility:visible;transition:opacity .5s ease .45s,visibility 0s}   /* old one fades out, then new one fades in */
+  .tq-icon{width:46px;height:46px;fill:var(--gold);filter:var(--glow-drop)}
+  .tslide blockquote{max-width:640px;color:var(--cream);font-size:18px;line-height:1.7}
+  .tslide blockquote b{display:block;font:800 22px var(--exo);color:var(--gold);margin-bottom:8px}
+  .tname{background:var(--gold-grad);color:var(--black);font:800 16px var(--exo);letter-spacing:1px;text-transform:uppercase;padding:6px 18px;border-radius:3px;box-shadow:var(--glow)}
+  .tdots{display:flex;justify-content:center;gap:4px}
+  .tdots button{width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+  .tdots button::after{content:"";width:11px;height:11px;border-radius:6px;border:1px solid var(--gold);transition:width .3s,background .3s;box-shadow:0 0 8px rgba(238,181,76,.25)}
+  .tdots button:hover::after{background:rgba(238,181,76,.35)}
+  .tdots button[aria-current="true"]::after{width:30px;background:var(--gold-grad)}
+  .tdots button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+  @media (prefers-reduced-motion:reduce){.tslide,.tslide.is-active{transition:none}}
   .tcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;color:var(--cream)}
-  .tq{position:relative;height:72px;background:var(--card-2);display:flex;align-items:center;justify-content:center}
-  .tq svg{width:38px;height:38px;fill:var(--gold)}
-  .tq .name{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);background:var(--gold-grad);color:var(--black);font:800 17px var(--exo);letter-spacing:1px;text-transform:uppercase;padding:4px 16px;border-radius:3px;white-space:nowrap}
-  .tcard blockquote{padding:34px 24px 26px;text-align:center;font-size:15px;line-height:1.6}
-  .tcard blockquote b{display:block;font:800 18px var(--exo);color:var(--gold);margin-bottom:6px}
+
+  /* Gold-lit card edges, as in the mockup: gradient gold border (brightest on top), soft outer glow, faint inner warmth */
+  .card,.price-card,.tcard,.tphoto{
+    border:1px solid transparent;border-radius:8px;
+    background:var(--fill) padding-box,var(--edge) border-box;
+    box-shadow:var(--glow);
+    transition:transform .3s,box-shadow .3s}
+  .card:hover,.price-card:hover,.tcard:hover,.tphoto:hover{box-shadow:var(--glow-hover)}
+  .price-card:hover{transform:translateY(-4px)}
 
 
   /* 8. Footer: logo | address | hours | buttons */
@@ -181,20 +241,28 @@
   @media (max-width:1180px){
     .menu a{padding:10px 9px;font-size:13px}
     .menu a::after{left:9px;right:9px}
-    .hero-in{grid-template-columns:minmax(220px,.8fr) 1.4fr}
-    .hero-side{display:none}
-    .hero-in{min-height:0;padding-top:56px;padding-bottom:56px}
+    .hero{grid-template-columns:auto 1fr}
+    .hero-chair{display:none}
     .cards{grid-template-columns:1fr 1fr}
     .cards .card:first-child{grid-column:1/3}
     .gallery .photo{aspect-ratio:3/4}
     .cards #gallery .gallery{height:auto;min-height:0}
     .pricing{grid-template-columns:1fr;gap:32px}
     .pricing-intro{position:static}
-    .tgrid{grid-template-columns:1fr 1fr}
     .fmain{gap:32px}
     .flogo img{width:120px;height:120px}
     .fhrs{width:280px}
-    .tphoto{grid-column:1/3;grid-row:auto;min-height:380px}
+    .tslides{--ty:36px;--tx:36px}
+  }
+  @media (max-width:900px){
+    .tgrid{grid-template-columns:1fr}
+    .tphoto{height:340px}
+    .hero{grid-template-columns:1fr;height:auto;text-align:center}
+    .hero-tools{height:auto;width:min(100%,640px);justify-self:center;margin-top:14px}
+    .hero-tools .tools-bg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+    .hero-copy{padding:8px 24px 36px}
+    .hero-copy::before{display:none}
+    .hero-row{justify-content:center}
   }
   @media (max-width:960px){
     .menu{display:none}
@@ -209,17 +277,17 @@
     .nav-open .burger span:nth-child(2){opacity:0}
     .nav-open .burger span:nth-child(3){transform:translateY(-10px) rotate(-45deg)}
     .strip-in{grid-template-columns:1fr;gap:0}
-    .ribbon{margin:0 calc(var(--pad) * -1);clip-path:none}
+    .ribbon{margin:0 calc(var(--pad) * -1);padding:16px 48px;clip-path:none}
     .reviews-in{grid-template-columns:1fr auto}
     .quote{grid-column:1/3;grid-row:2;border:0;padding:0}
   }
   @media (max-width:700px){
     :root{--pad:16px;--gap:12px}
-    .brand img{width:44px;height:44px}
+    .wm-1{font-size:18px}
+    .wm-2{font-size:12px;margin-top:1px}
+    .wm-3{font-size:6.5px;margin-top:2px}
     .nav{gap:10px;height:64px}
-    .hero-in{grid-template-columns:1fr;text-align:center;gap:24px;min-height:0;padding-top:32px;padding-bottom:36px}
-    .hero-logo{width:min(240px,70%)}
-    .hero-copy{border-left:0;padding-left:0}
+    .hero-copy{padding:26px 16px 34px}
     .hero-row{justify-content:center}
     .services{grid-template-columns:repeat(5,minmax(0,1fr))}
     .services li{font-size:11px;padding:14px 2px}
@@ -229,9 +297,11 @@
     .gallery{min-height:180px}
     .reviews-in{grid-template-columns:1fr;justify-items:center;text-align:center;gap:16px}
     .quote{grid-column:auto;grid-row:auto}
-    .tgrid{grid-template-columns:1fr;row-gap:28px}
-    .tphoto{grid-column:auto;min-height:340px}
-    .testi{padding:64px 0}
+    .tphoto{height:300px}
+    .tslides{--ty:32px;--tx:22px}
+    .tslide blockquote{font-size:16px}
+    .testi{padding:40px 0 64px}
+    .divider{padding-bottom:36px}
     .prices{padding:64px 0 24px}
     .fmain{grid-template-columns:1fr;justify-items:center;text-align:center;gap:32px;padding-top:44px}
     .flogo,.fhrs,.faddr{justify-self:center}
@@ -246,7 +316,7 @@
   @media (max-width:420px){
     .ctas .btn span{display:none}           /* icon-only Call/Find on very small phones */
     .loc{grid-template-columns:1fr}
-    .loc .photo{border-left:0;border-top:1px solid var(--line);min-height:200px}
+    .loc .photo{border-left:0;border-top:1px solid rgba(238,181,76,.35);min-height:200px}
   }
 </style>
 </head>
@@ -255,7 +325,7 @@
 <!-- 1. HEADER -->
 <header id="top">
   <div class="wrap nav">
-    <a class="brand" href="#home" aria-label="South Ken Barbers, home"><img src="images/skb-logo.png" alt="South Ken Barbers logo" width="56" height="56"></a>
+    <a class="brand" href="#home" aria-label="South Ken Barbers, est. 2016, back to top"><span class="wm-1">South Ken</span><span class="wm-2">Barbers</span><span class="wm-3">Est. 2016</span></a>
     <ul class="menu" id="menu">
       <li><a href="#prices">Prices</a></li>
       <li><a href="#testimonials">Reviews</a></li>
@@ -277,9 +347,10 @@
 
   <!-- 2. HERO -->
   <section class="hero" aria-label="Welcome">
-    <img class="hero-bg" src="images/banner.jpg" alt="" aria-hidden="true">
-    <div class="wrap hero-in">
+    <div class="hero-tools">
+      <img class="tools-bg" src="images/hero-tools.jpg" alt="" aria-hidden="true" width="1000" height="516">
       <img class="hero-logo" src="images/skb-logo-large.webp" alt="South Ken Barbers, est. 2016" width="380" height="380">
+    </div>
       <div class="hero-copy">
         <p class="eyebrow">London – South Kensington</p>
         <h1><em>Walk-ins Welcome.</em><br>No Appointment Necessary.</h1>
@@ -291,14 +362,13 @@
             <svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></a>
         </div>
       </div>
-      <div class="hero-side photo"><img src="images/testimonial-bg.jpg" alt="Barber at work inside South Ken Barbers"></div>
-    </div>
+    <div class="hero-chair" aria-hidden="true"><img src="images/hero-chair.jpg" alt="" width="530" height="516"></div>
   </section>
 
   <!-- 3. RIBBON + SERVICES -->
   <section class="strip" id="services" aria-label="Services">
     <div class="wrap strip-in">
-      <p class="ribbon">Your best haircut<br>starts here</p>
+      <div class="ribbon-wrap"><p class="ribbon">Your best haircut<br>starts here</p></div>
       <ul class="services">
         <li><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Haircuts</li>
         <li><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="8" height="14" rx="2"/><path d="M7 2h10v6H7zM10 2v3M14 2v3M12 12v3"/></svg>Fades</li>
@@ -403,6 +473,7 @@
 
   <!-- 7. TESTIMONIALS (owner asked to keep "What Our Clients Say / Real Reviews") -->
   <section class="testi" id="testimonials" aria-labelledby="testi-h">
+    <div class="divider" role="separator" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></div>
     <div class="wrap">
       <p class="eyebrow c">Customer Testimonials</p>
       <h2 class="h2" id="testi-h">What Our Clients Say</h2>
@@ -411,22 +482,37 @@
         <img src="images/cut-fade.jpg" alt="Fresh skin fade at South Ken Barbers" loading="lazy">
         <span class="tlabel">Real Reviews</span>
       </div>
-      <article class="tcard">
-        <div class="tq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-1.5 5-4 6l-.8-1.4C7.7 14.8 8.4 13.6 8.5 12H7V7zm8 0h4v4c0 3-1.5 5-4 6l-.8-1.4c1.5-.8 2.2-2 2.3-3.6H15V7z"/></svg><span class="name">Howard</span></div>
-        <blockquote>I can definitely see talent and potential in the hairdressers and they show years of experience and hard work. They are completely reliable and you can tell that they are professionals and got the job done.</blockquote>
-      </article>
-      <article class="tcard">
-        <div class="tq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-1.5 5-4 6l-.8-1.4C7.7 14.8 8.4 13.6 8.5 12H7V7zm8 0h4v4c0 3-1.5 5-4 6l-.8-1.4c1.5-.8 2.2-2 2.3-3.6H15V7z"/></svg><span class="name">Marco</span></div>
-        <blockquote><b>Spectacular!</b>This is exactly what I wanted for my hair and I feel like my hair was purified. It is amazing what they can do and I definitely recommend going there to experience perfection.</blockquote>
-      </article>
-      <article class="tcard">
-        <div class="tq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-1.5 5-4 6l-.8-1.4C7.7 14.8 8.4 13.6 8.5 12H7V7zm8 0h4v4c0 3-1.5 5-4 6l-.8-1.4c1.5-.8 2.2-2 2.3-3.6H15V7z"/></svg><span class="name">Andrew</span></div>
-        <blockquote>I have been coming to South Ken Barbers since the week they opened, and I&rsquo;m so grateful for my discovery! SKB provide far more than a haircut. The hairdressers are extremely welcoming and have a clear passion for their work as well as customer service. They are always full of energy and provide great conversation, excellent coffee and, without a doubt, the best haircuts I have ever had. I have absolute trust that they will make me look my best and I always leave with a spring in my step. I wouldn&rsquo;t go anywhere else. Thank you!</blockquote>
-      </article>
-      <article class="tcard">
-        <div class="tq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-1.5 5-4 6l-.8-1.4C7.7 14.8 8.4 13.6 8.5 12H7V7zm8 0h4v4c0 3-1.5 5-4 6l-.8-1.4c1.5-.8 2.2-2 2.3-3.6H15V7z"/></svg><span class="name">Dorian</span></div>
-        <blockquote>I was astounded by the skill of the barbers and the amount of time and effort they put into perfecting my hair. They went well beyond the expected standards of an everyday barber and added their own bit of magic, turning my hair into a masterpiece.</blockquote>
-      </article>
+
+      <div class="tcarousel" role="region" aria-roledescription="carousel" aria-label="Client reviews">
+        <div class="tcard tslides" aria-live="off">
+          <article class="tslide is-active" role="group" aria-roledescription="slide" aria-label="1 of 4">
+            <svg class="tq-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-1.5 5-4 6l-.8-1.4C7.7 14.8 8.4 13.6 8.5 12H7V7zm8 0h4v4c0 3-1.5 5-4 6l-.8-1.4c1.5-.8 2.2-2 2.3-3.6H15V7z"/></svg>
+            <blockquote>I can definitely see talent and potential in the hairdressers and they show years of experience and hard work. They are completely reliable and you can tell that they are professionals and got the job done.</blockquote>
+            <p class="tname">Howard</p>
+          </article>
+          <article class="tslide" role="group" aria-roledescription="slide" aria-label="2 of 4" aria-hidden="true">
+            <svg class="tq-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-1.5 5-4 6l-.8-1.4C7.7 14.8 8.4 13.6 8.5 12H7V7zm8 0h4v4c0 3-1.5 5-4 6l-.8-1.4c1.5-.8 2.2-2 2.3-3.6H15V7z"/></svg>
+            <blockquote><b>Spectacular!</b>This is exactly what I wanted for my hair and I feel like my hair was purified. It is amazing what they can do and I definitely recommend going there to experience perfection.</blockquote>
+            <p class="tname">Marco</p>
+          </article>
+          <article class="tslide" role="group" aria-roledescription="slide" aria-label="3 of 4" aria-hidden="true">
+            <svg class="tq-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-1.5 5-4 6l-.8-1.4C7.7 14.8 8.4 13.6 8.5 12H7V7zm8 0h4v4c0 3-1.5 5-4 6l-.8-1.4c1.5-.8 2.2-2 2.3-3.6H15V7z"/></svg>
+            <blockquote>I have been coming to South Ken Barbers since the week they opened, and I&rsquo;m so grateful for my discovery! SKB provide far more than a haircut. The hairdressers are extremely welcoming and have a clear passion for their work as well as customer service. They are always full of energy and provide great conversation, excellent coffee and, without a doubt, the best haircuts I have ever had. I have absolute trust that they will make me look my best and I always leave with a spring in my step. I wouldn&rsquo;t go anywhere else. Thank you!</blockquote>
+            <p class="tname">Andrew</p>
+          </article>
+          <article class="tslide" role="group" aria-roledescription="slide" aria-label="4 of 4" aria-hidden="true">
+            <svg class="tq-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-1.5 5-4 6l-.8-1.4C7.7 14.8 8.4 13.6 8.5 12H7V7zm8 0h4v4c0 3-1.5 5-4 6l-.8-1.4c1.5-.8 2.2-2 2.3-3.6H15V7z"/></svg>
+            <blockquote>I was astounded by the skill of the barbers and the amount of time and effort they put into perfecting my hair. They went well beyond the expected standards of an everyday barber and added their own bit of magic, turning my hair into a masterpiece.</blockquote>
+            <p class="tname">Dorian</p>
+          </article>
+        </div>
+        <div class="tdots">
+          <button type="button" aria-label="Show review 1 of 4, from Howard" aria-current="true"></button>
+          <button type="button" aria-label="Show review 2 of 4, from Marco"></button>
+          <button type="button" aria-label="Show review 3 of 4, from Andrew"></button>
+          <button type="button" aria-label="Show review 4 of 4, from Dorian"></button>
+        </div>
+      </div>
       </div>
     </div>
   </section>
@@ -463,6 +549,40 @@
   b.addEventListener('click',()=>{const o=h.classList.toggle('nav-open');b.setAttribute('aria-expanded',o)});
   document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>{h.classList.remove('nav-open');b.setAttribute('aria-expanded',false)}));
   document.getElementById('y').textContent=new Date().getFullYear();
+  // Review carousel
+  (()=>{
+    const car=document.querySelector('.tcarousel'); if(!car) return;
+    const box=car.querySelector('.tslides'), slides=[...car.querySelectorAll('.tslide')], dots=[...car.querySelectorAll('.tdots button')];
+    const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const EVERY=7000, AFTER_CLICK=10000;   // auto-advance every 7s; a review picked by hand stays 10s
+    let cur=0, timer=null, paused=false;
+    function show(n,byUser){
+      n=(n+slides.length)%slides.length;
+      if(n===cur){ if(byUser) start(AFTER_CLICK); return; }   // re-clicking the current dot also holds it 10s
+      const h0=box.offsetHeight;
+      slides[cur].classList.remove('is-active'); slides[cur].setAttribute('aria-hidden','true'); dots[cur].removeAttribute('aria-current');
+      cur=n;
+      slides[cur].classList.add('is-active'); slides[cur].removeAttribute('aria-hidden'); dots[cur].setAttribute('aria-current','true');
+      if(!still){                       // grow/shrink the card smoothly to the new review's height
+        box.style.height='auto'; const h1=box.offsetHeight;
+        box.style.height=h0+'px'; box.offsetHeight; box.style.height=h1+'px';
+      }
+      if(byUser){box.setAttribute('aria-live','polite'); start(AFTER_CLICK);}
+    }
+    function start(delay=EVERY){ stop(); if(!still && !paused) timer=setTimeout(()=>{show(cur+1); start();},delay); }
+    function stop(){ clearTimeout(timer); timer=null; }
+    box.addEventListener('transitionend',e=>{if(e.target===box&&e.propertyName==='height') box.style.height='';});
+    addEventListener('resize',()=>{box.style.height='';});
+    dots.forEach((d,k)=>d.addEventListener('click',()=>show(k,true)));
+    // pause only while a keyboard user is on the dots (a mouse click on a dot must not pause it)
+    car.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')){paused=true;stop();}});
+    car.addEventListener('focusout',e=>{if(paused&&!car.contains(e.relatedTarget)){paused=false;start();}});
+    document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+    let x0=null;   // swipe on touch screens
+    box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+    box.addEventListener('touchend',e=>{if(x0===null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>40) show(cur+(dx<0?1:-1),true);});
+    start();
+  })();
 </script>
 </body>
 </html>
